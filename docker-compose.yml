@@ -1,0 +1,45 @@
+# ============================================================
+#  docker-compose.yml - Sistema Bancario
+#  Levanta la aplicación Java + PostgreSQL
+# ============================================================
+version: "3.9"
+
+services:
+  # --- Base de datos PostgreSQL ---
+  db:
+    image: postgres:16-alpine
+    container_name: bancodb
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bancodb
+      POSTGRES_USER: bancouser
+      POSTGRES_PASSWORD: bancopass
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./src/main/resources/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bancouser -d bancodb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # --- Aplicación Java ---
+  app:
+    build: .
+    container_name: bancoapp
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/bancodb
+      DB_USER: bancouser
+      DB_PASS: bancopass
+      JAVA_OPTS: "-Dfile.encoding=UTF-8"
+    volumes:
+      - ./logs:/app/logs
+
+volumes:
+  pgdata:
