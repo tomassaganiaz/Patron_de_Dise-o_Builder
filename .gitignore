@@ -1,0 +1,20 @@
+# Build output
+out/
+target/
+lib/
+*.class
+*.jar
+*.log
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+*.sublime-*
+
+# OS
+.DS_Store
+Thumbs.db
